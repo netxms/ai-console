@@ -1,6 +1,7 @@
 import en from './en'
 import de from './de'
 import ar from './ar'
+import ja from './ja'
 
 export const FALLBACK_LOCALE = 'en'
 
@@ -10,4 +11,5 @@ export const locales = [
    { code: 'de', name: 'Deutsch', dir: 'ltr', messages: de },
    // Latin digits keep formatted dates consistent with metric values, which are shown as received
    { code: 'ar', name: 'العربية', dir: 'rtl', numberingSystem: 'latn', messages: ar },
+   { code: 'ja', name: '日本語', dir: 'ltr', messages: ja },
 ]

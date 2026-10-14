@@ -111,7 +111,7 @@ Each visualization block gets an auto-generated `id` and can be opened as a tab.
 `TextBlock.vue` sanitizes Markdown HTML output by stripping `<script>`, `<iframe>`, `<object>`, `<embed>`, `<link>` tags, event handler attributes, and `javascript:` URIs.
 
 ### Localization
-All UI strings go through `t('section.key', params)` from `@/i18n` (a small built-in implementation — no vue-i18n). Messages live in `src/i18n/locales/{en,de,ar}.js`; a message may be an object of plural forms (`one`, `few`, `other`, ...) selected by the `count` parameter. `t()` is reactive in templates and computeds; it falls back to English for missing keys. The current language is held in `localeStore` (persisted in `localStorage`, defaults to the browser language), which also sets `lang` and `dir` on `<html>`.
+All UI strings go through `t('section.key', params)` from `@/i18n` (a small built-in implementation — no vue-i18n). Messages live in `src/i18n/locales/{en,de,ar,ja}.js`; a message may be an object of plural forms (`one`, `few`, `other`, ...) selected by the `count` parameter. `t()` is reactive in templates and computeds; it falls back to English for missing keys. The current language is held in `localeStore` (persisted in `localStorage`, defaults to the browser language), which also sets `lang` and `dir` on `<html>`.
 
 Brand name/title, server-provided text (AI responses, server error messages, function names), and data values are not translated.
 
