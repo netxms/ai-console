@@ -32,10 +32,11 @@ src/
   api/              # API client layer
     client.js       # fetch wrapper with auth, error handling
     authApi.js      # login/logout/validateSession
-    aiChatApi.js    # AI chat CRUD + polling
+    aiChatApi.js    # AI chat CRUD + polling, saved chat list/details/update
   stores/           # Pinia stores
     authStore.js    # session, user, localStorage persistence
-    aiChatStore.js  # messages, polling loop, send/answer flow
+    aiChatStore.js  # messages, polling loop, send/answer flow, opening saved chats
+    chatHistoryStore.js  # saved chat list, rename/pin/delete, history panel visibility
     visualizationStore.js  # tabbed visualization panel state
     localeStore.js  # UI language, persistence, <html lang/dir>
   i18n/
@@ -44,6 +45,7 @@ src/
   components/
     chat/           # Chat UI
       ChatPanel.vue         # Composes MessageList + ChatInput + PendingQuestion
+      ChatHistoryPanel.vue  # Collapsible sidebar with saved chats (title bar with collapse button, New Chat row, search, groups, rename/pin/delete)
       MessageList.vue       # Scrollable message list with auto-scroll
       ChatInput.vue         # Textarea + send button (Enter to send, Shift+Enter newline)
       UserMessage.vue       # User bubble with timestamp
@@ -63,7 +65,7 @@ src/
       TablePreview.vue        # First 4 rows thumbnail
       TableView.vue           # Full DataTable with filter, pagination, sort
     layout/
-      AppHeader.vue   # Title bar, New Chat (with confirmation), logout
+      AppHeader.vue   # Title bar, language/theme switches, logout
       LanguageSwitch.vue  # Language menu button in the header
   layouts/
     AssistantLayout.vue  # Header + main slot
@@ -88,6 +90,14 @@ src/
 3. Status `completed` -> response parsed by `parseResponse()` into blocks
 4. Text blocks render as Markdown; visualization blocks render as inline previews
 5. Clicking a preview opens a full view in the tabbed side panel
+
+### Chat History
+The server saves every chat after each completed request (chats without a completed request are not saved). `GET /v1/ai/chat` lists the user's saved chats, `GET /v1/ai/chat/{id}` returns one with its prompts and final answers, `PATCH /v1/ai/chat/{id}` renames or pins it, `DELETE` removes it. The server generates a chat's title in background after its first response, so the list is reloaded once more a few seconds later.
+
+- `aiChatStore.openChat(id)` loads a saved chat's messages (answers go through `parseResponse()` like live ones) and resumes polling if a request is still running on the server. Further messages continue the same chat with full context.
+- "New Chat" (row under the history panel title, or floating next to the expand button when the panel is collapsed) and logout only detach from the current chat — they do not delete it on the server.
+- A `generation` counter in `aiChatStore` drops status responses that arrive after the user switched chats.
+- The ID of the open chat is kept in `sessionStorage` and reopened after page reload; panel visibility is kept in `localStorage`.
 
 ### Visualization Protocol
 AI responses can embed visualizations using fenced code blocks:

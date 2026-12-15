@@ -30,7 +30,10 @@ watch(
 
 <template>
   <div ref="container" class="message-list">
-    <div v-if="messages.length === 0" class="empty-state">
+    <div v-if="chatStore.loadingChat" class="empty-state">
+      <i class="pi pi-spinner pi-spin empty-icon" />
+    </div>
+    <div v-else-if="messages.length === 0" class="empty-state">
       <i class="pi pi-sparkles empty-icon" />
       <p class="empty-title">{{ brand.name }} {{ brand.title }}</p>
       <p class="empty-hint">

@@ -1,10 +1,9 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import { useAuthStore } from '@/stores/authStore'
 import { useAiChatStore } from '@/stores/aiChatStore'
-import { useVisualizationStore } from '@/stores/visualizationStore'
+import { useChatHistoryStore } from '@/stores/chatHistoryStore'
 import { useThemeStore } from '@/stores/themeStore'
 import { useRouter } from 'vue-router'
 import { brand } from '@/brands'
@@ -14,29 +13,14 @@ import LanguageSwitch from './LanguageSwitch.vue'
 const authStore = useAuthStore()
 const themeStore = useThemeStore()
 const chatStore = useAiChatStore()
-const vizStore = useVisualizationStore()
+const historyStore = useChatHistoryStore()
 const router = useRouter()
 
 const headerIcon = computed(() => themeStore.dark ? brand.iconDark : brand.icon)
-const showConfirm = ref(false)
-
-function handleNewChat() {
-  if (chatStore.messages.length > 0) {
-    showConfirm.value = true
-  } else {
-    doNewChat()
-  }
-}
-
-function doNewChat() {
-  showConfirm.value = false
-  chatStore.newSession()
-  vizStore.clear()
-}
 
 function handleLogout() {
   chatStore.newSession()
-  vizStore.clear()
+  historyStore.reset()
   authStore.logout()
   router.push('/login')
 }
@@ -51,14 +35,6 @@ function handleLogout() {
       </span>
     </div>
     <div class="header-right">
-      <Button
-        :label="t('header.newChat')"
-        icon="pi pi-plus"
-        severity="secondary"
-        text
-        size="small"
-        @click="handleNewChat"
-      />
       <LanguageSwitch />
       <Button
         :icon="themeStore.dark ? 'pi pi-sun' : 'pi pi-moon'"
@@ -78,19 +54,6 @@ function handleLogout() {
         @click="handleLogout"
       />
     </div>
-
-    <Dialog
-      v-model:visible="showConfirm"
-      :header="t('header.newChat')"
-      :modal="true"
-      :style="{ width: '24rem' }"
-    >
-      <p style="margin: 0;">{{ t('header.newChatConfirm') }}</p>
-      <template #footer>
-        <Button :label="t('common.cancel')" severity="secondary" text @click="showConfirm = false" />
-        <Button :label="t('header.newChat')" severity="danger" @click="doNewChat" />
-      </template>
-    </Dialog>
   </header>
 </template>
 

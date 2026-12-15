@@ -47,7 +47,7 @@ async function request(method, path, { body, headers = {} } = {}) {
 
   if (!response.ok) {
     const data = await response.json().catch(() => null)
-    throw new ApiError(data?.message || t('api.requestFailed', { status: response.status }), response.status, data)
+    throw new ApiError(data?.message || data?.reason || t('api.requestFailed', { status: response.status }), response.status, data)
   }
 
   if (response.status === 204) return null
@@ -64,6 +64,10 @@ export function post(path, body, options) {
 
 export function put(path, body, options) {
   return request('PUT', path, { ...options, body })
+}
+
+export function patch(path, body, options) {
+  return request('PATCH', path, { ...options, body })
 }
 
 export function del(path, options) {

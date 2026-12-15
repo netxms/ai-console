@@ -43,7 +43,7 @@ function handleSend(text) {
     />
     <ChatInput
       ref="chatInput"
-      :disabled="chatStore.processing"
+      :disabled="chatStore.processing || chatStore.loadingChat"
       class="chat-input"
       @send="handleSend"
     />
